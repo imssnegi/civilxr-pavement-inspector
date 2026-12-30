@@ -23,15 +23,28 @@ The manifest targets Meta XR Core 85.0.0, Unity OpenXR 1.16.1 and Unity OpenXR M
 
 ## Repeatable development build
 
-On a licensed Unity workstation (Linux), the optional shell wrapper runs the scene generator or build and retains editor logs in ignored Logs/. Open the editor and complete the XR settings in the Android instructions after preparing the scene.
+On a licensed Unity workstation (Linux), the optional shell wrapper runs the scene generator or build and retains editor logs in ignored Logs/. `prepare` now configures Android XR Plug-in Management, OpenXR, Meta Quest features, Single Pass Instanced rendering, Linear color space, and AndroidManifest.xml automatically; `ci` runs `prepare` and `build` in one step.
 
 ```sh
 export UNITY_EDITOR=/path/to/Unity
+bash scripts/build-quest.sh ci
+# Or step-by-step:
 bash scripts/build-quest.sh fixture
 bash scripts/build-quest.sh prepare
-# Complete and verify Android OpenXR and Meta project settings in Unity.
 bash scripts/build-quest.sh build
 ```
+
+### Automated Quest 3 APK build (GitHub Actions)
+
+The repository includes `.github/workflows/build-quest-apk.yml` powered by `game-ci/unity-builder@v6` (`unityci/editor:ubuntu-6000.3.10f1-android-4`). To build `CivilXR-dev.apk` in GitHub Actions without installing Unity locally:
+
+1. Obtain a free Unity Personal license file (`Unity_lic.ulf`) via Unity Hub (**Preferences > Licenses > Add > Get a free personal license**). On Windows it is at `C:\ProgramData\Unity\Unity_lic.ulf`, on macOS at `/Library/Application Support/Unity/Unity_lic.ulf`, and on Linux at `~/.local/share/unity3d/Unity/Unity_lic.ulf`.
+2. In your GitHub repository go to **Settings > Secrets and variables > Actions** and add:
+   - `UNITY_LICENSE` — full XML contents of `Unity_lic.ulf` (or `UNITY_SERIAL` for a Unity Pro license)
+   - `UNITY_EMAIL` — Unity account email
+   - `UNITY_PASSWORD` — Unity account password
+3. Open the **Actions** tab, select **Build Quest 3 APK**, and click **Run workflow** (or push a `v*` tag).
+4. Download the `civilxr-quest3-apk` artifact, unzip `CivilXR-dev.apk`, and sideload it to a developer-mode Quest 3 via `adb install -r CivilXR-dev.apk` or Meta Quest Developer Hub.
 
 This wrapper does not install Unity, activate a license, configure credentials, or use paid runners. The core checks do not certify Unity compilation. On the device, record GPU readback/fusion timings from Unity logcat; the app reports accepted depth points, duplicates, and observed readback-plus-fusion latency without logging device identity or raw scans. Check the raw-depth-to-world convention against the pinned SDK's perspective reprojection and actual physical control points in both eyes before unlocking classifications.
 

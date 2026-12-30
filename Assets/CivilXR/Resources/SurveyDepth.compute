@@ -22,8 +22,8 @@ void Unproject(uint3 id : SV_DispatchThreadID)
     float3 pos = h.xyz/max(h.w,1e-6);
     float r = distance(pos,_Eye);
     bool ok = raw > 0 && raw < 1 && h.w > 0 && r >= .6 && r <= 3.1;
-    DepthSample sample;
-    sample.positionAndRange = ok ? float4(pos,r) : float4(0,0,0,0);
-    sample.rawAndReserved=float4(raw,0,0,0);
-    _Points[i]=sample;
+    DepthSample result;
+    result.positionAndRange = ok ? float4(pos,r) : float4(0,0,0,0);
+    result.rawAndReserved=float4(raw,0,0,0);
+    _Points[i]=result;
 }
