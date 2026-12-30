@@ -1,6 +1,7 @@
 #pragma kernel Unproject
 Texture2DArray<float> _Raw;
-RWStructuredBuffer<float4> _Points;
+struct DepthSample { float4 positionAndRange; float4 rawAndReserved; };
+RWStructuredBuffer<DepthSample> _Points;
 float4x4 _InverseVP;
 float3 _Eye;
 int _Width;
@@ -21,5 +22,8 @@ void Unproject(uint3 id : SV_DispatchThreadID)
     float3 pos = h.xyz/max(h.w,1e-6);
     float r = distance(pos,_Eye);
     bool ok = raw > 0 && raw < 1 && h.w > 0 && r >= .6 && r <= 3.1;
-    _Points[i] = ok ? float4(pos,r) : float4(0,0,0,0);
+    DepthSample sample;
+    sample.positionAndRange = ok ? float4(pos,r) : float4(0,0,0,0);
+    sample.rawAndReserved=float4(raw,0,0,0);
+    _Points[i]=sample;
 }

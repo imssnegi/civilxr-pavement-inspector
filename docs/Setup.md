@@ -21,6 +21,20 @@ The manifest targets Meta XR Core 85.0.0, Unity OpenXR 1.16.1 and Unity OpenXR M
 5. On a development-enabled Quest 3 connected via authorized USB, use `adb install -r Builds/CivilXR-dev.apk`. Launch it from the headset and grant spatial data access. If no depth appears, verify permissions, OpenXR session and occlusion, Vulkan and the rendered underlay. Check `adb logcat -s Unity` for diagnostics.
 6. Confirm the captured grid coincides with independent physical targets at multiple viewing angles before evaluating any surface. If displaced, mirrored or unstable, stop and check the inverse projection, texture origin, stage floor and tracking.
 
+## Repeatable development build
+
+On a licensed Unity workstation (Linux), the optional shell wrapper runs the scene generator or build and retains editor logs in ignored Logs/. Open the editor and complete the XR settings in the Android instructions after preparing the scene.
+
+```sh
+export UNITY_EDITOR=/path/to/Unity
+bash scripts/build-quest.sh fixture
+bash scripts/build-quest.sh prepare
+# Complete and verify Android OpenXR and Meta project settings in Unity.
+bash scripts/build-quest.sh build
+```
+
+This wrapper does not install Unity, activate a license, configure credentials, or use paid runners. The core checks do not certify Unity compilation. On the device, record GPU readback/fusion timings from Unity logcat; the app reports accepted depth points, duplicates, and observed readback-plus-fusion latency without logging device identity or raw scans. Check the raw-depth-to-world convention against the pinned SDK's perspective reprojection and actual physical control points in both eyes before unlocking classifications.
+
 ## Quest controls
 
 Start facing the intended direction of travel. The origin is approximately 0.4 m behind your floor position. Use a stationary test setup in a closed, clear indoor space. Never wear a headset around vehicles, moving machinery or live road traffic. No driving is required to test the app.
@@ -40,7 +54,7 @@ Start facing the intended direction of travel. The origin is approximately 0.4 m
 | Left stick up | Cycle nominal 3, 6, 10 and 16 ft chord lengths |
 | Left stick down | Toggle denser sampling with 12 observations per cell instead of 6 |
 
-Gray-only live operation is intentional until the resolution setting and reference pass. [Read the validation procedure](Validation.md). In Profile and Chord views, visible ride colors are limited to locations with offsets above the noise gate. Use the cell readout for signed geometry. White hatching in Ride view marks the wheel paths. A selected cell is highlighted white.
+Gray-only live operation is intentional until a matching independent calibration profile and in-session reference pass. A scene resolution setting cannot unlock colors. [Read the validation procedure](Validation.md). In Profile and Chord views, visible ride colors are limited to locations with offsets above the noise gate. Use the cell readout for signed geometry. White hatching in Ride view marks the wheel paths. A selected cell is highlighted white.
 
 ## Developer references
 

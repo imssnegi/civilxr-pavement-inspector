@@ -44,23 +44,27 @@ namespace CivilXR
             renderer.sharedMaterial=ink;
         }
         public void Opacity(float amount) => ink.SetFloat("_Opacity",amount);
-        public void Draw(Inspector p,View mode,int selected)
+        public void Draw(Inspector p,View mode,int selected,StableOverlay stable=null)
         {
             for(int i=0;i<p.S.Size;i++)
             {
-                Paint kind=p.Class(i,mode);
-                bool panel=p.Joint[i]!=0 && enabled[4] && (mode==View.Combined || mode==View.Panels);
-                bool pond=p.Pond(i) && enabled[5] && (mode==View.Combined || mode==View.Drainage);
-                if(mode==View.Combined) kind=panel?Paint.Joint:pond?Paint.Water:p.RideClass(i);
+                Paint ride=stable==null?p.RideClass(i):stable.Ride(i);
+                bool pending=stable!=null && stable.IsPending(i);
+                Paint kind=p.Class(i,mode)==Paint.Unknown?Paint.Unknown:ride;
+                bool panel=(stable==null?p.Joint[i]!=0:stable.Joint(i)) && enabled[4] && (mode==View.Combined || mode==View.Panels);
+                bool pond=(stable==null?p.Pond(i):stable.Pond(i)) && enabled[5] && (mode==View.Combined || mode==View.Drainage);
+                if(mode==View.Combined) kind=panel?Paint.Joint:pond?Paint.Water:ride;
+                else if(mode==View.Panels && panel) kind=Paint.Joint;
+                else if(mode==View.Drainage && pond) kind=Paint.Water;
                 Color c=palette[(int)kind],stripe=Color.clear;
                 if(panel && pond) stripe=palette[5];
-                else if((panel || pond) && mode==View.Combined && p.HasRide[i] && enabled[(int)p.RideClass(i)])
-                    stripe=palette[(int)p.RideClass(i)];
+                else if((panel || pond) && mode==View.Combined && ride!=Paint.Unknown && enabled[(int)ride])
+                    stripe=palette[(int)ride];
                 if(kind==Paint.Unknown) c.a=.42f;
                 if(p.S.Samples[i]==0 || !enabled[(int)kind] || (defectsOnly && kind==Paint.Smooth)
-                    || (p.Valid[i] && (mode==View.Drainage || mode==View.Panels) && !panel && !pond))
+                    || (p.Valid[i] && !pending && (mode==View.Drainage || mode==View.Panels) && !panel && !pond))
                     c=stripe=Color.clear;
-                if(mode==View.Ride && p.Valid[i] &&
+                if(mode==View.Ride && p.Valid[i] && ride!=Paint.Unknown &&
                    Mathf.Abs(Mathf.Abs(p.S.X(i%p.S.W))-p.O.trackMetres*.5f)<p.S.Cell*.5f && c.a>0)
                     stripe=Color.white;
                 if(i==selected && p.S.Samples[i]>0) c=Color.white;

@@ -20,3 +20,7 @@
 Tests/bin/
 Tests/obj/
 .env
+
+# Local, device-specific validation data (never publish)
+calibration-profile.json
+calibration-request.json

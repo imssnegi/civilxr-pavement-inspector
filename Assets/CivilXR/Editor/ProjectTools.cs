@@ -18,7 +18,7 @@ namespace CivilXR.Editor
         const string Target=Folder+"/Quest.unity";
         static bool OpenOrCreate(string path)
         {
-            if(!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return false;
+            if(!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return false;
             if(AssetDatabase.LoadAssetAtPath<SceneAsset>(path))
             {
                 EditorSceneManager.OpenScene(path);
@@ -60,9 +60,8 @@ namespace CivilXR.Editor
             passthrough.overlayType=OVROverlay.OverlayType.Underlay;
             var env=go.AddComponent<EnvironmentDepthManager>();
             env.OcclusionShadersMode=OcclusionShadersMode.None;
-            var depthSettings=new SerializedObject(env);
-            depthSettings.FindProperty("_removeHands").boolValue=true;
-            depthSettings.ApplyModifiedPropertiesWithoutUndo();
+            // Public setter confirmed in pinned Meta XR Core 85.
+            env.RemoveHands=true;
             new GameObject("Pavement Inspector").AddComponent<PavementApp>();
             PlayerSettings.companyName="CivilXR";
             PlayerSettings.productName="CivilXR Pavement Inspector";
@@ -89,7 +88,7 @@ namespace CivilXR.Editor
             if(!xr || xr.GetFeature<AROcclusionFeature>()?.enabled!=true ||
                 xr.GetFeature<ARSessionFeature>()?.enabled!=true)
                 throw new InvalidOperationException("Enable OpenXR for Android, Meta Quest Session and Occlusion first.");
-            if(!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            if(!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             Directory.CreateDirectory("Builds");
             EditorUserBuildSettings.buildAppBundle=false;
             var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions

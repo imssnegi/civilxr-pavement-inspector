@@ -39,17 +39,17 @@ The first command compiles the standalone C# core, runs the checks and regenerat
 
 - A Unity editor tool generates a desktop fixture scene and a separate Android scene with an OVR camera rig, passthrough underlay and EnvironmentDepthManager.
 - Quest adapter reads the left-eye depth texture and matching projection matrix, unprojects points on the GPU and transfers them asynchronously to a stage-aligned grid. No RGB camera recording or application-level cloud processing.
-- Median height fusion, repeatability screening, flat reference check, local slope and offset estimates, two-axis chord comparisons, transverse step candidates, priority-flood ponding, speed-sensitive quarter-car response and left/right track summaries.
+- Distinct-depth-content screening, conservative median height fusion, repeatability screening, flat reference check, local slope and offset estimates, two-axis chord comparisons, transverse step candidates, priority-flood ponding, speed-sensitive quarter-car response and left/right track summaries.
 - A world-space overlay, controller selection, visibility filters, configurable opacity, scan pause, patch rescan, dense sampling, reset and tracking-loss handling.
-- Core checks exercise synthetic geometry, grade, channels, missing observations, flat reference, speed dependence and the confidence gate.
+- Core checks exercise synthetic geometry, grade, channels, missing observations, flat reference, speed dependence, calibration matching, retained measurement uncertainty, color stability, repeated/ambiguous observations and independent instrument fallback.
 
 ## Scope and status
 
-This is a source handoff. No APK or vendor SDK binaries are included. The C# core and browser preview were exercised off-device. Unity import, shader compilation, Android build, input, tracking, passthrough, timing and accuracy remain unverified. The generic suspension is a research approximation. It has no measured Tesla parameters or validated comfort thresholds.
+This is a source handoff. No APK or vendor SDK binaries are included. The C# core and browser preview were exercised off-device. Unity import, shader compilation, Android build, input, tracking, passthrough, timing and accuracy remain unverified. The source has a batch build wrapper for a licensed Unity installation and continues to preserve the gray lock. The generic suspension is a research approximation. It has no measured Tesla parameters or validated comfort thresholds.
 
-Live classification starts locked to gray. A repeatable surface can still be biased. The resolution setting needs independent evidence, and the in-session reference alone cannot unlock it. A headset may never meet the ride classifier's 2 mm screen. Use the fixture to review color behavior while the sensor is being evaluated.
+Live classification starts locked to gray. A repeatable surface can still be biased. A private, matching independent calibration profile and in-session reference are now required; a scene resolution value alone cannot unlock colors. A headset may never meet the ride classifier's 2 mm screen. Use the fixture to review color behavior while the sensor is being evaluated.
 
-The grid covers a fixed 3.6 × 12 m strip. It does not stitch a tunnel survey, identify material types, compensate continuous tracking drift or guarantee exclusion of people, equipment, walls or curbs. The floor envelope and neighborhood rejection are geometric filters. See the validation notes for further limits.
+The grid covers a fixed 3.6 × 12 m strip. It does not stitch a tunnel survey, identify material types, compensate continuous tracking drift or guarantee exclusion of people, equipment, walls or curbs. The floor envelope, neighborhood rejection and isolated raised-object screen are conservative geometric filters, not validated semantic obstacle rejection. See the validation notes for further limits.
 
 ## Repository map
 
