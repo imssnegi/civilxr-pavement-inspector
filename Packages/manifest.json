@@ -1,4 +1,13 @@
 {
+  "scopedRegistries": [
+    {
+      "name": "Meta XR",
+      "url": "https://npm.developer.oculus.com",
+      "scopes": [
+        "com.meta.xr"
+      ]
+    }
+  ],
   "dependencies": {
     "com.meta.xr.sdk.core": "85.0.0",
     "com.unity.xr.management": "4.5.3",

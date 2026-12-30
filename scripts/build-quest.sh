@@ -24,7 +24,13 @@ case "${1:-}" in
     [[ -s "$root/Builds/CivilXR-dev.apk" ]] || { echo "No APK produced." >&2; exit 1; }
     echo "APK built at Builds/CivilXR-dev.apk. Headset testing and calibration still required."
     ;;
+  ci)
+    "$unity" -batchmode -nographics -quit -projectPath "$root" -buildTarget Android \
+      -executeMethod CivilXR.Editor.ProjectTools.BuildCI -logFile "$root/Logs/build-quest.log"
+    [[ -s "$root/Builds/CivilXR-dev.apk" ]] || { echo "No APK produced." >&2; exit 1; }
+    echo "APK built at Builds/CivilXR-dev.apk. Headset testing and calibration still required."
+    ;;
   *)
-    echo "Usage: UNITY_EDITOR=/path/to/Unity bash scripts/build-quest.sh fixture|prepare|build" >&2; exit 2
+    echo "Usage: UNITY_EDITOR=/path/to/Unity bash scripts/build-quest.sh fixture|prepare|build|ci" >&2; exit 2
     ;;
 esac

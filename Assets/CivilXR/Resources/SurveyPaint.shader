@@ -15,14 +15,14 @@ Shader "CivilXR/SurveyPaint"
             #include "UnityCG.cginc"
             struct Vertex
             {
-                float4 point: POSITION;
+                float4 vertex: POSITION;
                 float4 color: COLOR;
                 float4 bands: TEXCOORD0;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
             struct Varying
             {
-                float4 point: SV_POSITION;
+                float4 pos: SV_POSITION;
                 float4 color: COLOR;
                 float4 bands: TEXCOORD0;
                 float2 local: TEXCOORD1;
@@ -34,8 +34,8 @@ Shader "CivilXR/SurveyPaint"
                 Varying o;
                 UNITY_SETUP_INSTANCE_ID(v);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
-                o.point=UnityObjectToClipPos(v.point); o.color=v.color; o.bands=v.bands;
-                o.local=v.point.xz;
+                o.pos=UnityObjectToClipPos(v.vertex); o.color=v.color; o.bands=v.bands;
+                o.local=v.vertex.xz;
                 return o;
             }
             fixed4 frag(Varying i): SV_Target
