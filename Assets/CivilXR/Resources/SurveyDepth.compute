@@ -1,0 +1,25 @@
+#pragma kernel Unproject
+Texture2DArray<float> _Raw;
+RWStructuredBuffer<float4> _Points;
+float4x4 _InverseVP;
+float3 _Eye;
+int _Width;
+int _Height;
+int _Stride;
+
+// Meta XR Core 85 uses a non-GPU-adjusted depth view-projection matrix.
+// Texel UV and raw Z are both [0,1]. Inverse projection expects [-1,1].
+[numthreads(8,8,1)]
+void Unproject(uint3 id : SV_DispatchThreadID)
+{
+    int2 p = int2(id.xy) * _Stride;
+    if (p.x >= _Width || p.y >= _Height) return;
+    int i = id.y * ((_Width+_Stride-1)/_Stride) + id.x;
+    float raw = _Raw.Load(int4(p,0,0));
+    float2 uv = (float2(p)+.5)/float2(_Width,_Height);
+    float4 h = mul(_InverseVP,float4(float3(uv,raw)*2-1,1));
+    float3 pos = h.xyz/max(h.w,1e-6);
+    float r = distance(pos,_Eye);
+    bool ok = raw > 0 && raw < 1 && h.w > 0 && r >= .6 && r <= 3.1;
+    _Points[i] = ok ? float4(pos,r) : float4(0,0,0,0);
+}
